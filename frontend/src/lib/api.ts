@@ -5,7 +5,10 @@
  */
 import type { InspectResponse, KelasId } from "@/features/shap-inspector/types";
 
-export const API_BASE_URL: string = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000").replace(/\/+$/, "");
+// VITE_API_BASE_URL=same-origin: the API is at /api/v1 on the site's own domain (the Vercel deploy, vercel.json).
+const RAW_API_BASE: string = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
+const SAME_ORIGIN = RAW_API_BASE === "same-origin" || RAW_API_BASE === "";
+export const API_BASE_URL: string = (SAME_ORIGIN && typeof window !== "undefined" ? window.location.origin : RAW_API_BASE).replace(/\/+$/, "");
 export const API_PREFIX = "/api/v1";
 
 /* ---------------------------------------------------------------- types */

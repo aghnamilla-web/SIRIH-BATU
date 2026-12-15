@@ -1,0 +1,10 @@
+# Runtime dependencies of the Vercel Python function (api/index.py), the same as backend/pyproject.toml
+# without uvicorn: Vercel runs the ASGI app itself.
+fastapi>=0.115
+pydantic>=2.7
+pydantic-settings>=2.3
+numpy>=1.26
+rasterio>=1.4
+rio-tiler>=7.0
+pyproj>=3.6
+shapely>=2.0

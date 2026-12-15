@@ -39,21 +39,16 @@ make dev-backend    # http://localhost:8000
 make dev-frontend   # http://localhost:5173  ← buka alamat ini
 ```
 
-### Deploy online: backend di Hugging Face Spaces, frontend di Vercel
+### Deploy online: satu proyek Vercel (frontend + API)
 
-Backend tidak bisa di Vercel: dependensi Linux-nya sekitar 226 MB, ditambah data 26,5 MB, jadi melewati batas fungsi 250 MB.
+Import repo ini di Vercel dan biarkan *Root Directory* kosong (root repo). Tidak perlu *Environment Variable*. `vercel.json` mengatur semuanya:
 
-1. **Backend (Hugging Face Spaces, gratis tanpa kartu).** Buat Space baru dengan SDK **Docker** (template *Blank*),
-   lalu isi Space hanya dengan dua file dari [`deploy/huggingface/`](deploy/huggingface/): `Dockerfile` dan `README.md`.
-   Saat build, Space mengunduh `backend/` dan `data/processed/` dari repo GitHub ini.
-   URL-nya berbentuk `https://<user>-<space>.hf.space`; cek di `/api/v1/health`.
-   Setelah push ke GitHub, perbarui backend lewat Space *Settings* → *Factory rebuild*.
-2. **Frontend (Vercel).** Import repo ini dan biarkan *Root Directory* kosong, karena `vercel.json`
-   sudah mengatur build `frontend/`. Di *Environment Variables*, isi `VITE_API_BASE_URL` dengan URL Space tadi,
-   lalu *Deploy* (atau *Redeploy* bila sudah pernah).
+- Frontend (`frontend/`) dibangun sebagai situs statis, dengan API di domain yang sama (`VITE_API_BASE_URL=same-origin`).
+- `api/index.py` menjalankan FastAPI (`backend/`) sebagai Vercel Function Python, di `/api/v1/*` dan `/docs`,
+  dengan dependensi dari `requirements.txt` dan data dari `data/processed/`. Ukuran bundle sekitar 253 MB (batasnya 500 MB).
 
-Backend menerima permintaan dari semua domain `*.vercel.app` (`CORS_ORIGIN_REGEX`). Space gratis tidur setelah
-48 jam tanpa akses; saat dibuka lagi, Space perlu sekitar satu menit untuk bangun.
+Setiap push ke `main` otomatis memicu deploy ulang. Panggilan API pertama setelah lama tidak dipakai (*cold start*)
+butuh beberapa detik.
 
 ### Alternatif: Docker (belum diuji)
 
