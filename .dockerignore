@@ -1,9 +1,15 @@
-# Build context for the frontend image is the repository root: send only what it needs.
+# Build context for frontend/Dockerfile and backend/Dockerfile.render is the repository root:
+# send only what they need.
 **
 !frontend/
-!data/processed/vector/
+!backend/
+!data/processed/
 frontend/node_modules
 frontend/dist
 frontend/test-results
 frontend/playwright-report
 frontend/public/data/vector
+backend/.venv
+backend/tests
+data/processed/_work
+**/__pycache__

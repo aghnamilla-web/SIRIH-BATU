@@ -72,7 +72,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     middleware.install(app, app.state.limiter, settings.access_log)
     # Added last = outermost: CORS headers also on 429 and error responses. GET only (NF-07).
-    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origin_list, allow_methods=["GET"],
+    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origin_list,
+                       allow_origin_regex=settings.cors_origin_regex or None, allow_methods=["GET"],
                        allow_headers=["*"], expose_headers=["ETag", "X-Tile-Cache", "Server-Timing"], max_age=3600)
     return app
 

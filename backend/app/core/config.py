@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     data_dir: Path = Path("data/processed")
     # Comma-separated list of allowed browser origins (rule NF-07).
     cors_origins: str = "http://localhost:5173,http://localhost:8080"
+    # Optional regex for more origins, e.g. https://.*\.vercel\.app for Vercel deployments. Empty = off.
+    cors_origin_regex: str = ""
     # Requests per second per client IP for /inspect (PRD 7, Phase 2 step 20).
     inspect_rate_limit: int = 30
     # Number of rendered PNG tiles kept in memory (PRD 2.5).
