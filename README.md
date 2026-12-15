@@ -46,6 +46,8 @@ Import repo ini di Vercel dan biarkan *Root Directory* kosong (root repo). Tidak
 - Frontend (`frontend/`) dibangun sebagai situs statis, dengan API di domain yang sama (`VITE_API_BASE_URL=same-origin`).
 - `api/index.py` menjalankan FastAPI (`backend/`) sebagai Vercel Function Python, di `/api/v1/*` dan `/docs`,
   dengan dependensi dari `requirements.txt` dan data dari `data/processed/`. Ukuran bundle sekitar 253 MB (batasnya 500 MB).
+- Wheel `rasterio` butuh `libexpat.so.1` dari sistem, sedangkan runtime Python Vercel tidak menyediakannya.
+  Karena itu salinannya disertakan di `api/lib/` (dari Debian 11, `libexpat1` 2.2.10, lisensi MIT) dan dimuat sebelum `rasterio`.
 
 Setiap push ke `main` otomatis memicu deploy ulang. Panggilan API pertama setelah lama tidak dipakai (*cold start*)
 butuh beberapa detik.
