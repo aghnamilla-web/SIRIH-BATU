@@ -5,6 +5,7 @@ The datasets are loaded here, at import, so the API also works when the runtime 
 """
 from __future__ import annotations
 
+import ctypes
 import json
 import sys
 import traceback
@@ -13,30 +14,33 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-try:
+# The rasterio wheels link against the system libexpat.so.1, which the Vercel Python runtime lacks.
+# api/lib/libexpat.so.1 comes from Debian 11 (libexpat1 2.2.10-2+deb11u5, MIT, needs glibc >= 2.25).
+# Loading it first, with RTLD_GLOBAL, lets the dynamic loader resolve rasterio's dependency.
+if sys.platform.startswith("linux"):
+    ctypes.CDLL(str(Path(__file__).with_name("lib") / "libexpat.so.1"), mode=ctypes.RTLD_GLOBAL)
+
+
+def _build_app():
     from app.core.config import get_settings
     from app.core.datasets import DataNotReady, DatasetRegistry
     from app.main import create_app
 
-    app = create_app()
+    api = create_app()
     try:
-        app.state.registry = DatasetRegistry.load(get_settings().data_dir)
-        app.state.registry_error = None
+        api.state.registry = DatasetRegistry.load(get_settings().data_dir)
+        api.state.registry_error = None
     except DataNotReady as e:
-        app.state.registry = None
-        app.state.registry_error = str(e)
-except Exception:  # TEMP diagnostics: show the startup error instead of a bare FUNCTION_INVOCATION_FAILED
-    _detail = {
-        "status": "STARTUP_FAILED",
-        "error": traceback.format_exc()[-3000:],
-        "python": sys.version,
-        "root": str(ROOT),
-        "root_listing": sorted(p.name for p in ROOT.iterdir()) if ROOT.exists() else None,
-        "data_listing": sorted(p.name for p in (ROOT / "data").glob("*/*"))[:40] if (ROOT / "data").exists() else None,
-    }
-    _body = json.dumps(_detail, indent=1).encode()
+        api.state.registry = None
+        api.state.registry_error = str(e)
+    return api
 
-    async def app(scope, receive, send):  # minimal ASGI app, no imports needed
+
+def _startup_failed_app(detail: str):
+    """A bare ASGI app that answers every request with the startup error (shows up in /api/v1/health)."""
+    body = json.dumps({"status": "STARTUP_FAILED", "error": detail[-3000:]}, indent=1).encode()
+
+    async def failed(scope, receive, send):
         if scope["type"] == "lifespan":
             while True:
                 msg = await receive()
@@ -45,6 +49,15 @@ except Exception:  # TEMP diagnostics: show the startup error instead of a bare 
                 elif msg["type"] == "lifespan.shutdown":
                     await send({"type": "lifespan.shutdown.complete"})
                     return
-        await send({"type": "http.response.start", "status": 500,
-                    "headers": [(b"content-type", b"application/json")]})
-        await send({"type": "http.response.body", "body": _body})
+        await send({"type": "http.response.start", "status": 500, "headers": [(b"content-type", b"application/json")]})
+        await send({"type": "http.response.body", "body": body})
+
+    return failed
+
+
+try:
+    _app = _build_app()
+except Exception:
+    _app = _startup_failed_app(traceback.format_exc())
+
+app = _app
