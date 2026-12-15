@@ -16,19 +16,12 @@ Proyek penelitian akademis, bukan sistem resmi Pemerintah Kota Batu.
 | `frontend/` | React + MapLibre: Beranda, Peta, Dashboard, Metodologi |
 | `docs/` | PRD, ADR, laporan QA (`docs/qa/`) |
 
-## Demo dengan Docker (satu perintah)
+## Menjalankan WebGIS
 
-Butuh Docker Desktop, dan `data/processed/` sudah terisi (hasil `make pipeline`, atau salinan dari pemilik repo).
+Cara utama: jalankan backend dan frontend di dua terminal (setup di bawah), lalu buka
+**http://localhost:5173**. API di http://localhost:8000 (dokumentasi: `/docs`).
 
-```sh
-docker compose up --build
-```
-
-Frontend di http://localhost:8080, API di http://localhost:8000 (dokumentasi: `/docs`).
-`data/processed/` dipasang read-only ke backend; frontend menyalin batas desa/kecamatan ke bundle saat build.
-Bila frontend dibuka dari alamat lain, ubah `API_BASE_URL` dan `CORS_ORIGINS` di `.env` (lihat `.env.example`), lalu build ulang.
-
-## Setup pengembangan
+### Setup
 
 Butuh [uv](https://docs.astral.sh/uv/), GNU make dan Node.js 20 atau lebih baru.
 
@@ -43,8 +36,20 @@ Lalu jalankan backend dan frontend di dua terminal:
 
 ```sh
 make dev-backend    # http://localhost:8000
-make dev-frontend   # http://localhost:5173
+make dev-frontend   # http://localhost:5173  ← buka alamat ini
 ```
+
+### Alternatif: Docker (belum diuji)
+
+Butuh Docker Desktop, dan `data/processed/` sudah terisi (hasil `make pipeline`, atau salinan dari pemilik repo).
+
+```sh
+docker compose up --build
+```
+
+Hanya pada cara Docker ini frontend ada di http://localhost:8080 (build produksi), API tetap di :8000.
+`data/processed/` dipasang read-only ke backend; frontend menyalin batas desa/kecamatan ke bundle saat build.
+Bila frontend dibuka dari alamat lain, ubah `API_BASE_URL` dan `CORS_ORIGINS` di `.env` (lihat `.env.example`), lalu build ulang.
 
 ## Pipeline data
 
