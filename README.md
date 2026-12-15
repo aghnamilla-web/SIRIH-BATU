@@ -39,6 +39,18 @@ make dev-backend    # http://localhost:8000
 make dev-frontend   # http://localhost:5173  ← buka alamat ini
 ```
 
+### Deploy online: backend di Render, frontend di Vercel
+
+1. **Backend (Render).** Render → *New* → *Blueprint* → pilih repo ini. `render.yaml` membangun
+   `backend/Dockerfile.render` (data `data/processed` ikut di dalam image). Catat URL-nya,
+   misalnya `https://sirih-batu-api.onrender.com`, lalu cek `/api/v1/health`.
+2. **Frontend (Vercel).** Import repo ini; biarkan *Root Directory* kosong (root repo), karena `vercel.json`
+   sudah mengatur build `frontend/`. Di *Environment Variables* isi `VITE_API_BASE_URL` = URL Render tadi,
+   lalu *Deploy* (atau *Redeploy* bila sudah pernah).
+
+Backend menerima permintaan dari semua domain `*.vercel.app` (`CORS_ORIGIN_REGEX`). Paket gratis Render
+tidur setelah 15 menit tanpa akses, jadi permintaan pertama sesudahnya butuh sekitar satu menit.
+
 ### Alternatif: Docker (belum diuji)
 
 Butuh Docker Desktop, dan `data/processed/` sudah terisi (hasil `make pipeline`, atau salinan dari pemilik repo).
